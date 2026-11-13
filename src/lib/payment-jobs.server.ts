@@ -83,7 +83,7 @@ export async function autoCancelOverdueRequests() {
         p_request_id: r.id,
         p_actor_id: r.customer_id,
         p_details: { desired_time: r.desired_time, grace_minutes: OVERDUE_GRACE_MINUTES },
-      }
+      });
     }
     return { scanned: (rows ?? []).length, canceled };
   }
@@ -106,7 +106,7 @@ export async function autoForceCompleteAbandoned() {
     const rows = (allRows ?? []).filter((m) => {
       const r = (m as unknown as { requests: { desired_time: string | null } | null }).requests;
       return r?.desired_time && r.desired_time < cutoffIso;
-    }
+    });
 
 
     let processed = 0;
@@ -159,7 +159,7 @@ export async function autoForceCompleteAbandoned() {
           p_request_id: req.id,
           p_actor_id: (m as unknown as { worker_id: string }).worker_id,
           p_details: { desired_time: req.desired_time, abandon_hours: ABANDON_HOURS, previous_match_status: (m as unknown as { status: string }).status },
-        }
+        });
         processed++;
       } catch (e) {
         console.error("auto-force-complete failed", m.id, e);
