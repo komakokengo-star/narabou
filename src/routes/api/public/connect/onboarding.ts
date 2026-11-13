@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { logJson } from "@/lib/log-schema";
+import { ownsConnectAccount } from "@/lib/security-rules";
 
 type StripeLikeError = { message?: string; code?: string; type?: string };
 
@@ -146,7 +147,8 @@ export const Route = createFileRoute("/api/public/connect/onboarding")({
           return json({ error: GENERIC_ERROR }, 500);
         }
 
-        let accountId = input.data.accountId ?? profile?.stripe_account_id ?? null;
+        if (!ownsConnectAccount(profile?.stripe_account_id, input.data.accountId)) return json({ error: FORBIDDEN_ERROR }, 403);
+        let accountId = profile?.stripe_account_id ?? null;
         if (!accountId) {
           try {
             const email = await getAccountPrefillEmail(supabaseAdmin, userId);
