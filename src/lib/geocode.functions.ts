@@ -5,7 +5,7 @@ const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
 function checkGatewayCreds() {
   const lovableKey = process.env.LOVABLE_API_KEY;
-  const gmKey = process.env.GOOGLE_MAPS_API_KEY;
+  const gmKey = process.env.GOOGLE_MAPS_API_KEY_1 || process.env.GOOGLE_MAPS_API_KEY;
   if (!lovableKey || !gmKey) throw new Error("Google Maps 接続が未設定です");
   return { lovableKey, gmKey };
 }
