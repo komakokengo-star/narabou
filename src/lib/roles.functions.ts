@@ -6,6 +6,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const selfGrantWorkerRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { data: profile, error: profileError } = await context.supabase.from("profiles")
+      .select("suspended_at").eq("id", context.userId).maybeSingle();
+    if (profileError || !profile || profile.suspended_at) throw new Error("Forbidden");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("user_roles")

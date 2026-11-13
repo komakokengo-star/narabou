@@ -22,6 +22,20 @@
       "when": 1793151906629,
       "tag": "0002_availability_safe_renewal",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794530884678,
+      "tag": "0003_protect_profile_and_request_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794530947605,
+      "tag": "0004_preserve_profile_defaults_in_guard",
+      "breakpoints": true
     }
   ]
 }

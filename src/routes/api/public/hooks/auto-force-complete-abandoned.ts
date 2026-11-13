@@ -8,13 +8,10 @@ export const Route = createFileRoute("/api/public/hooks/auto-force-complete-aban
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expected =
-          process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? "";
-        const provided = request.headers.get("apikey") ?? "";
-        if (!expected || provided !== expected) {
-          return new Response("unauthorized", { status: 401 });
-        }
-        const { autoForceCompleteAbandoned } = await import("@/lib/payments.functions");
+        const { authenticateCronRequest } = await import("@/integrations/supabase/cron-auth");
+        const rejection = await authenticateCronRequest(request);
+        if (rejection) return rejection;
+        const { autoForceCompleteAbandoned } = await import("@/lib/payment-jobs.server");
         const result = await autoForceCompleteAbandoned();
         return new Response(JSON.stringify({ ok: true, ...result }), {
           status: 200,

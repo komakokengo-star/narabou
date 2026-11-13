@@ -13,9 +13,9 @@ export const Route = createFileRoute("/api/public/maps-config")({
         const host = new URL(request.url).hostname;
         const isCustomDomain = host === "narabou.jp" || host.endsWith(".narabou.jp");
         const key = isCustomDomain
-          ? process.env["GOOGLE_API_KEY"] || process.env["GOOGLE_MAPS_BROWSER_KEY"] || null
+          ? process.env["GOOGLE_MAPS_BROWSER_KEY"] || null
           : null;
-        return new Response(JSON.stringify({ key }), {
+        return new Response(JSON.stringify({ key, channel: process.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"] || null }), {
           status: 200,
           headers: {
             "content-type": "application/json; charset=utf-8",

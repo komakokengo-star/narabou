@@ -8,6 +8,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
         const runId = crypto.randomUUID();
         const startedAt = Date.now();
         const secret = process.env.STRIPE_WEBHOOK_SECRET;
+        if (!secret) return new Response("webhook signing secret is not configured", { status: 503 });
         const sig = request.headers.get("stripe-signature");
         const body = await request.text();
 
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const stripe = getStripe();
 
-          // 1) 署名検証（本番では必須）。secret未設定時のみ開発用にフォールバック。
+          // 1) 署名検証は全環境で必須。
           let event: { id: string; type: string; data: { object: Record<string, unknown> } };
           if (secret) {
             if (!sig) {
@@ -40,14 +41,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
               });
               return new Response("invalid signature", { status: 400 });
             }
-          } else {
-            logJson("warn", "webhook.rejected", {
-              runId,
-              reason: "no_secret_configured_dev_fallback",
-              httpStatus: 200,
-            });
-            event = JSON.parse(body);
-          }
+          } else { return new Response("webhook signing secret is not configured", { status: 503 }); }
 
           // 2) 冪等化: event_id をユニークキーとして先に登録。競合したら既処理として204で終了。
           const { error: dedupErr } = await supabaseAdmin

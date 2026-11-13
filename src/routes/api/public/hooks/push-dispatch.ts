@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * DB トリガー (net.http_post) から呼び出されるプッシュ通知ディスパッチャ。
- * apikey ヘッダで publishable/anon key を検証。
+ * サーバー専用の認証情報を検証。
  *
  * Body:
  *   { event: string, match_id?: uuid, request_id?: uuid, user_id?: uuid,
@@ -29,13 +29,8 @@ export const Route = createFileRoute("/api/public/hooks/push-dispatch")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const provided = request.headers.get("apikey") ?? "";
-        const allowed = [
-          process.env.SUPABASE_SERVICE_ROLE_KEY,
-          process.env.SUPABASE_PUBLISHABLE_KEY,
-          process.env.SUPABASE_ANON_KEY,
-        ].filter(Boolean) as string[];
-        if (!provided || !allowed.includes(provided)) {
+        const { isInternalHookAuthorized } = await import("@/lib/internal-hooks.server");
+        if (!isInternalHookAuthorized(request)) {
           return new Response("unauthorized", { status: 401 });
         }
 
@@ -55,7 +50,7 @@ export const Route = createFileRoute("/api/public/hooks/push-dispatch")({
         if (payload.match_id) {
           const { data: match } = await supabaseAdmin
             .from("matches")
-            .select("id,status,worker_id,request_id,requests(request_number,store_name,customer_id)")
+            .select("id,status,worker_id,request_id,requests(id,request_number,store_name,customer_id)")
             .eq("id", payload.match_id)
             .maybeSingle();
           const req = (match as any)?.requests;

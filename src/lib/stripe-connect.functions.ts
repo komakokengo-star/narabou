@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logJson } from "@/lib/log-schema";
+import { ownsConnectAccount } from "./security-rules";
 import {
   GENERIC_ERROR,
   SETUP_ERROR,
@@ -154,7 +155,8 @@ export const createAccountLink = createServerFn({ method: "POST" })
       });
       return { url: null, error: GENERIC_ERROR };
     }
-    if (!profile?.stripe_account_id && !data.accountId) {
+    if (!ownsConnectAccount(profile?.stripe_account_id, data.accountId)) return { url: null, error: FORBIDDEN_ERROR };
+    if (!profile?.stripe_account_id) {
       logJson("warn", "connect.invalid_input", {
         runId, userId, action: "create_link", reason: "no_account_yet",
       });
@@ -175,7 +177,7 @@ export const createAccountLink = createServerFn({ method: "POST" })
     }
 
     try {
-      let accountId = data.accountId ?? profile?.stripe_account_id;
+      let accountId = profile?.stripe_account_id;
       if (!accountId) {
         return { url: null, error: "先に受取口座を作成してください。" };
       }
