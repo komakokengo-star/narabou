@@ -9,8 +9,9 @@ export const Route = createFileRoute("/api/public/hooks/auto-confirm-completion"
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { isInternalHookAuthorized } = await import("@/lib/internal-hooks.server");
-        if (!isInternalHookAuthorized(request)) return new Response("unauthorized", { status: 401 });
+        const { authenticateCronRequest } = await import("@/integrations/supabase/cron-auth");
+        const rejection = await authenticateCronRequest(request);
+        if (rejection) return rejection;
         const { autoConfirmExpired } = await import("@/lib/payment-jobs.server");
         const result = await autoConfirmExpired();
         return new Response(JSON.stringify({ ok: true, ...result }), {

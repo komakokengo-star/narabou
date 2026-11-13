@@ -12,7 +12,8 @@
 - The public auth route accepts only an allowlisted `/account-deletion` return destination, so account deletion login returns safely without enabling open redirects.
 
 ## UGC安全対策（App Store Guideline 1.2）
-- Privileged scheduled payment jobs live in server-only helpers behind service-key-authenticated hooks, not exported RPCs; public API keys never authorize hooks, because browsers can read them.
+- Privileged scheduled payment jobs live in server-only helpers behind managed cron authentication, not exported RPCs; database push uses service-key authentication and public API keys never authorize either hook.
+- Database triggers protect profile verification/payout/suspension fields and compute new request prices; historical request prices stay unchanged so client-controlled fields cannot alter charges.
 - Worker self-enrollment remains an intentional user workflow, not admin approval; enforce suspension checks and never allow self-grant of administrative roles.
 - Cancellation force flags require an admin role, payout links use the caller's stored account, and audit CSV cells neutralize formulas to prevent cross-user interference.
 - 通報は public.reports、ブロックは public.blocks、アカウント停止は profiles.suspended_at。通報・ブロックUIは src/components/ReportBlock.tsx に集約し、依頼/案件詳細ページから使う。停止ユーザーの強制ログアウトは _authenticated/route.tsx の beforeLoad で行う。

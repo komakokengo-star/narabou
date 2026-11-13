@@ -8,8 +8,9 @@ export const Route = createFileRoute("/api/public/hooks/auto-cancel-overdue")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { isInternalHookAuthorized } = await import("@/lib/internal-hooks.server");
-        if (!isInternalHookAuthorized(request)) return new Response("unauthorized", { status: 401 });
+        const { authenticateCronRequest } = await import("@/integrations/supabase/cron-auth");
+        const rejection = await authenticateCronRequest(request);
+        if (rejection) return rejection;
         const { autoCancelOverdueRequests } = await import("@/lib/payment-jobs.server");
         const result = await autoCancelOverdueRequests();
         return new Response(JSON.stringify({ ok: true, ...result }), {
