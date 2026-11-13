@@ -13,6 +13,7 @@ declare global {
     google?: any;
     __gmapsLoading?: Promise<void>;
     __gmapsInitCb?: () => void;
+    gm_authFailure?: () => void;
   }
 }
 
@@ -55,6 +56,11 @@ function loadGoogleMaps(): Promise<void> {
   if (window.__gmapsLoading) return window.__gmapsLoading;
 
   window.__gmapsLoading = new Promise<void>((resolve, reject) => {
+    // Google calls this when the key is rejected (e.g. RefererNotAllowedMapError);
+    // without it the map just stays blank with no message.
+    window.gm_authFailure = () => {
+      window.dispatchEvent(new CustomEvent("narabou:gmaps-auth-failure"));
+    };
     window.__gmapsInitCb = () => resolve();
     const timeout = window.setTimeout(() => reject(new Error("地図の読み込みが時間切れになりました。")), 20000);
     window.__gmapsInitCb = () => { window.clearTimeout(timeout); resolve(); };
@@ -125,6 +131,13 @@ export function StoreSearchMap({ storeName, storeAddress, onChange }: Props) {
     if (mapRef.current) mapRef.current.panTo(center);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cityIdx, ready]);
+
+  useEffect(() => {
+    const onAuthFailure = () =>
+      setError("地図を表示できませんでした（Google Mapsのキー設定でこのサイトが許可されていません）。店舗名の検索・選択はそのまま使えます。");
+    window.addEventListener("narabou:gmaps-auth-failure", onAuthFailure);
+    return () => window.removeEventListener("narabou:gmaps-auth-failure", onAuthFailure);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
