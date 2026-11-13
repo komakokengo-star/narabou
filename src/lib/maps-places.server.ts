@@ -6,7 +6,7 @@ const pending = new Map<string, Promise<unknown>>();
 
 export async function requestPlaces<T>(path: string, mask: string, body?: Record<string, unknown>): Promise<T> {
   const lovableKey = process.env["LOVABLE_API_KEY"];
-  const connectionKey = process.env["GOOGLE_MAPS_API_KEY"];
+  const connectionKey = process.env["GOOGLE_MAPS_API_KEY_1"] || process.env["GOOGLE_MAPS_API_KEY"];
   if (!lovableKey || !connectionKey) throw new Error("Google Maps 接続が未設定です。");
   const cacheKey = JSON.stringify([path, mask, body]);
   const cached = cache.get(cacheKey);
